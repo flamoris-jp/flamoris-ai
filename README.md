@@ -10,7 +10,13 @@ pending live acceptance and accepted Controller implementation; architecture rem
 
 [Issue #18](https://github.com/flamoris-jp/flamoris-ai/issues/18) coordinates the architecture and accepted source boundaries. Deployment and live acceptance are recorded separately in PROGRESS.md.
 
-**Studio Intelligence, Agent Support and generation use non-MCP internal contracts in the matched source. Controller and matched caller PRs are merged. The fresh-install Assistant conversation/model-switching acceptance and Studio 1.0.3 update are recorded in PROGRESS §4.21; Studio Controller generation acceptance remains pending.** Bounded builtin/native generation, generic provider recipes, jobs/assets/inputs and uncertain-request protections remain supported by their existing owners.
+The 2026-12-10 [Real-ESRGAN checkpoint](PROGRESS.md#422-real-esrgan単画像拡大の実装導入実機確認--2026-12-10)
+accepts both upscalers through Generation MCP / Controller 1.4.0: small x4 and
+1080p tests completed for each model with verified PNG publication. Studio
+descriptor compatibility was checked in source; Studio browser and photographic
+texture acceptance remain separate.
+
+**Studio Intelligence, Agent Support and generation use non-MCP internal contracts in the matched source. Controller and matched caller PRs are merged. The historical fresh-install Assistant conversation/model-switching acceptance and Studio 1.0.3 update are recorded in PROGRESS §4.21; the later Real-ESRGAN receipt is §4.22. Studio browser acceptance remains profile-specific.** Bounded builtin/native generation, generic provider recipes, jobs/assets/inputs and uncertain-request protections remain supported by their existing owners.
 
 Read the [architecture](docs/ARCHITECTURE.md), [ecosystem map](docs/ai-ecosystem.md), [roadmap](docs/ROADMAP.md) and [Studio boundaries](docs/MULTIMODAL_STUDIO_ARCHITECTURE.md). Earlier designs are preserved in [pinned history](docs/LEGACY_DESIGN.md), not as current implementation instructions.
 
@@ -24,7 +30,7 @@ Read the [architecture](docs/ARCHITECTURE.md), [ecosystem map](docs/ai-ecosystem
 | Studio: raw Intelligence | Shared `flamoris_intelligence` provider adapters → approved providers |
 | Studio: Agent Support | Agent JSON HTTP `/api/v1` → shared provider adapters → approved providers |
 
-The generation rows describe the matched implementation initially accepted in [Controller #5](https://github.com/flamoris-jp/flamoris-generation-controller/pull/5), [Generation #71](https://github.com/flamoris-jp/flamoris-generation-mcp/pull/71) and [Studio #65](https://github.com/flamoris-jp/flamoris-studio/pull/65) (PROGRESS §4.8). The later §4.9 features are also accepted in main: Generation now pins Controller `69b05d0897a94f5d174335f8d849ca9e1f9488ac`, while Studio's retained contract tests use the earlier `b57140954c8bc8176d882a053df70f00fad2be31` artifact. One runtime is hosted by the external facade; Studio calls authenticated POST `/api/v1/generation/{operation}` directly. Configuration/grants and live provider acceptance still determine usable features. External Agent MCP remains separate. See [implementation direction](docs/ARCHITECTURE.md#generation-controller-implementation-direction), [retained-source plan](https://github.com/flamoris-jp/flamoris-generation-controller/blob/b57140954c8bc8176d882a053df70f00fad2be31/docs/IMPLEMENTATION.md) and [API](https://github.com/flamoris-jp/flamoris-generation-controller/blob/b57140954c8bc8176d882a053df70f00fad2be31/docs/API.md).
+The generation rows describe the matched implementation initially accepted in [Controller #5](https://github.com/flamoris-jp/flamoris-generation-controller/pull/5), [Generation #71](https://github.com/flamoris-jp/flamoris-generation-mcp/pull/71) and [Studio #65](https://github.com/flamoris-jp/flamoris-studio/pull/65) (PROGRESS §4.8). The historical §4.9 source baseline also records accepted features: at that checkpoint Generation pinned Controller `69b05d0897a94f5d174335f8d849ca9e1f9488ac`, while Studio's retained contract tests use the earlier `b57140954c8bc8176d882a053df70f00fad2be31` artifact. One runtime is hosted by the external facade; Studio calls authenticated POST `/api/v1/generation/{operation}` directly. Configuration/grants and live provider acceptance still determine usable features. External Agent MCP remains separate. See [implementation direction](docs/ARCHITECTURE.md#generation-controller-implementation-direction), [retained-source plan](https://github.com/flamoris-jp/flamoris-generation-controller/blob/b57140954c8bc8176d882a053df70f00fad2be31/docs/IMPLEMENTATION.md) and [API](https://github.com/flamoris-jp/flamoris-generation-controller/blob/b57140954c8bc8176d882a053df70f00fad2be31/docs/API.md).
 
 ## Implemented source boundaries
 
@@ -61,7 +67,7 @@ Use the specific names, not bare `Workflow`, in new FLAMORIS design prose. Exist
 
 | Repository | Responsibility / status |
 | --- | --- |
-| [Generation Controller](https://github.com/flamoris-jp/flamoris-generation-controller) | MCP-free retained generation domain and authenticated HTTP adapter; accepted in main, live cutover pending |
+| [Generation Controller](https://github.com/flamoris-jp/flamoris-generation-controller) | MCP-free retained generation domain and authenticated HTTP adapter; source accepted, bounded Real-ESRGAN live slice accepted (§4.22), other live gates remain separate |
 | [Generation MCP](https://github.com/flamoris-jp/flamoris-generation-mcp) | External MCP facade hosting one Controller and its internal HTTP adapter |
 | [Intelligence MCP](https://github.com/flamoris-jp/flamoris-intelligence-mcp) | Shared non-MCP provider adapters and an optional external MCP facade |
 | [AI Agent](https://github.com/flamoris-jp/flamoris-ai-agent) | Optional personality, conversations, memory, principal/session and context policy |

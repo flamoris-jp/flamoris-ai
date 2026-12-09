@@ -1,6 +1,6 @@
 # FLAMORIS AI アーキテクチャ組み換え：進捗と引継ぎ
 
-更新日：2026-10-11（JST）
+更新日：2026-12-10（JST）
 
 対象：外部MCP・内部Intelligence・任意Agent・Generation・Runtimeの責務と接続の整理
 
@@ -8,9 +8,11 @@
 
 このファイルは、ChatGPTの別スレッドや次の作業担当が、目的・現在地・残りの作業をまとめて確認する入口です。設計の基準は [ARCHITECTURE.md](docs/ARCHITECTURE.md)、担当Issueと従来の順序は [ROADMAP.md](docs/ROADMAP.md)。本書はその進捗と次の具体的な工程を記録します。
 
-**現在地：リセット後の新規環境で、Agent／Intelligence設定、2組のモデル利用・名前だけの人格編集権限、StudioのAgent／Controller HTTPS設定が完了しました。Studio 1.0.3へUpdaterで設定を保持して更新し、2026-10-11 23:31 JSTにoperatorがAssistantの会話・モデル切替・切替後の会話引継ぎを成功として報告しました（4.21）。StudioからControllerのモデル発見・実生成、独立した2人目のUI会話や全外部クライアント確認は未受け入れです。4.20は初回導入時のcheckpoint、4.11–4.19はリセット前の履歴です。成功済み設定／会話／更新を再実行しません。**
+**本件の最新到達点：Real-ESRGANの単画像拡大をGeneration MCP / Controller 1.4.0で導入し、両モデルの小画像・1080pの計4 JOBが実機成功しました（4.22）。Studioは記述子のソース互換性まで確認し、画面での通し操作と写実的質感の評価は未実施です。**
 
-以下の新しいGeneration経路はmain受け入れ済みのソースです。稼働済み設定や実機切替の保証ではありません。限定checkpoint profileの参照画像ソースは4.9で受け入れ済みです。実機導入は2026-10-06の明示されたリリース作業として開始しました（4.11）。任意custom node・追加model familyなどの拡張や未承認のremote／有料APIは別scopeです。2026-10-05は実機作業を翌日に延期し、文書整合を行いました（4.10）。
+**2026-10-11の新規環境checkpoint（履歴）：リセット後の新規環境で、Agent／Intelligence設定、2組のモデル利用・名前だけの人格編集権限、StudioのAgent／Controller HTTPS設定が完了しました。Studio 1.0.3へUpdaterで設定を保持して更新し、2026-10-11 23:31 JSTにoperatorがAssistantの会話・モデル切替・切替後の会話引継ぎを成功として報告しました（4.21）。StudioからControllerのモデル発見・実生成、独立した2人目のUI会話や全外部クライアント確認は未受け入れです。4.20は初回導入時のcheckpoint、4.11–4.19はリセット前の履歴です。成功済み設定／会話／更新を再実行しません。**
+
+以下の初期Generation baselineはmain受け入れ済みのソースです。個別の実機受け入れは該当する後続節（今回のReal-ESRGANは4.22）を参照し、全profileの稼働保証に一般化しません。限定checkpoint profileの参照画像ソースは4.9で受け入れ済みです。実機導入は2026-10-06の明示されたリリース作業として開始しました（4.11）。任意custom node・追加model familyなどの拡張や未承認のremote／有料APIは別scopeです。2026-10-05は実機作業を翌日に延期し、文書整合を行いました（4.10）。
 
 2026-10-05の追加全体レビューで、旧機構の手順書13本、未使用request field、Studio Imageの廃止済み参照／固定サイズ分岐と認可再確認の不足を発見・修正しました。**追加修正7PRと組織READMEはmain反映済み。全体の受け入れ記録は [AI #23](https://github.com/flamoris-jp/flamoris-ai/pull/23) です。** [リポジトリ別の全体レビューと残作業](docs/REVIEW_2026-10-05.md) に変更・検証・機能の可否を記録しています。最初のcleanupと追加レビューの受け入れ基準は4.2／4.4で個別に固定しています。
 
@@ -435,9 +437,43 @@ Studioが拒否していました。HTTP 200・session作成・モデル一覧�
 `maintenance/updater-app-install-20261011/README.md`で更新しました。
 公開資料へprivate topology、資格情報、会話本文を転記しません。
 
+### 4.22 Real-ESRGAN単画像拡大の実装・導入・実機確認 — 2026-12-10
+
+[Controller #37](https://github.com/flamoris-jp/flamoris-generation-controller/issues/37)
+の最初のsliceとして、Generation MCP / Controller 1.4.0を導入し、
+RealESRGAN_x4plus.pthとrealesr-animevideov3.pthの独立した宣言を登録しました。
+モデル分類upscale_model→upscale_modelsと、catalog IDに結び付くSHA-256/native_scale=4承認を追加。
+既存の宣言v1、画像recipe 10、記述子3、25ツール、管理入力、同居単一Controller、
+出力検証とunknown/no-replayを再利用し、汎用実行基盤は新設していません。
+
+| 段階 | 確認した根拠 / 到達点 |
+| --- | --- |
+| ソース | [Controller #38](https://github.com/flamoris-jp/flamoris-generation-controller/pull/38)、[Generation #95](https://github.com/flamoris-jp/flamoris-generation-mcp/pull/95)をmain受け入れ。MCPがControllerのaf03e083cb3084937350e951a21bc48888841f5dをpin |
+| 導入補助 | [Generation #96](https://github.com/flamoris-jp/flamoris-generation-mcp/pull/96)。idle確認、既存image/runtime設定保持、承認モデル共有、バックアップ、曖昧なcreate/renameの照合と安全な復旧。14模擬試験とCI通過 |
+| 構成 | ソフト更新と明示的なnode/weight承認、共有入力namespace権限修復を分離。既存token/bind/storageを保持し、managed_input_support.ready=trueを確認 |
+| 実機 | 各モデルで128×72→512×288と640×360→1920×1080。4 JOB全てcompleted / result_validation=passed、PNG 1枚、寸法・RGB・SHA-256検証後に管理保存 |
+| 取得・異常系 | 小画像のAssets読取を完全デコード・SHA照合。範囲外寸法、宣言外モデル、定義pin不一致はbuild時に拒否しJOB未投入 |
+| Studio | 実際の両記述子を既存normalizerに渡しrecipeSchema=10 / model_kind=upscale_model / source_image管理入力を保持。稼働UIの通し操作は未実施 |
+| 終了時 | Generation healthy、busy=false、active_job_id=null、ComfyUI running=0 / queued=0。既存作品と過去データを保持、テスト/バックアップの自動削除なし |
+
+技術的成功の入力は合成RGBパターンです。羽毛・雪・霧などの写実的質感は未評価で、
+同一入力・同一出力寸法のLanczos / x4plus / animevideov3比較とは分けます。
+宣言readinessはvalidated / installed_object_infoのまま。成功JOBを根拠に自動認定を作らず、
+require_ready=trueは既存契約通り拒否されます。
+animevideov3も単画像だけで、SeedVR2、動画高画質化、RIFE、LTXの実機受け入れではありません。
+
+[アプリ契約と限定受け入れ](https://github.com/flamoris-jp/flamoris-generation-mcp/blob/main/docs/IMAGE_UPSCALE.md)
+に汎用の境界を記録します。配置、実行ID、モデル/入力/出力hash、停止して保持した旧コンテナ、
+private configバックアップなど環境固有の正本はinternalの
+maintenance/real-esrgan-20261210/README.mdに置き、公開リポジトリへ複製しません。
+
+次は明示して選んだ入力の質感比較、またはStudioの所有者付きアップロード→実行→
+プレビュー/ダウンロード→設定再利用を別々に受け入れます。確認済み4 JOBを再送して
+完了扱いにしたり、残る動画機能まで一括完了にしたりしません。
+
 ## 5. 詳細ロードマップ
 
-**4.11–4.19と以下E工程の完了記録はリセット前のreleaseです。現在の新規導入は4.21と§6を優先し、旧データ復元・バックアップ／移行工程を今回の必須作業へ戻しません。**
+**4.11–4.19と以下E工程の完了記録はリセット前のreleaseです。新規環境のcheckpointは4.21、今回のGeneration到達点は4.22と§6を優先し、旧データ復元・バックアップ／移行工程を今回の必須作業へ戻しません。**
 
 これは工程と依存関係の計画です。将来の工程を列挙したこと自体で、保留中の実装や実機作業が再開するわけではありません。予定日・port・service方式など未決定の事項は固定しません。
 
@@ -479,6 +515,8 @@ Studioが拒否していました。HTTP 200・session作成・モデル一覧�
 
 ### E3. Generationの実機切替と確認
 
+2026-12-10追記：Real-ESRGAN単画像の外部Generation実行は4.22で限定受け入れ済みです。Studioブラウザ経路・他provider・障害注入の網羅確認とは分け、以下を全件未完了・全件完了のどちらにも読み替えません。
+
 保持された基本/native生成と保存状態を実機で受け入れる工程です。cleanup基準のみの更新と、4.6のController対応版へのcutoverを区別し、指示された対象versionと経路を記録します。Controller対応版ではGの設定差分と単一owner条件も満たします。
 
 1. admission停止と旧custom/delegated処理のdrain/reconcileを計画する。元journal、lease、asset/input、evidenceを保持し、起動を通すために予約を消さない。
@@ -507,8 +545,8 @@ Controller／外部facade／Studio gatewayのソースを4.6で実装し、4.7�
 
 ## 6. 次に着手する作業と未決定事項
 
-現在は4.21のAssistant会話／切替受け入れ後です。次の本題はStudioの画像生成。
-4.20の未確認コマンドや4.11–4.19の旧release作業をやり直しません。
+本件の最新Generation checkpointは4.22です。Real-ESRGANの外部実行は受け入れ済みで、Studio画面の通し操作と写実的質感は別の残件です。以下の4.21由来の一覧は各領域の継続項目であり、今回未観測の領域を最新確認済みとは扱いません。
+4.20の未確認コマンドや4.11–4.19の旧release作業、成功済みの4.22のJOBをやり直しません。
 
 | 優先 | 次の作業 | 開始条件 / 現在 |
 | --- | --- | --- |
@@ -534,6 +572,7 @@ Controller／外部facade／Studio gatewayのソースを4.6で実装し、4.7�
 | Hub | [#36](https://github.com/flamoris-jp/flamoris-mcp-hub/issues/36) | [Generation rollout](https://github.com/flamoris-jp/flamoris-mcp-hub/blob/main/docs/GENERATION_ROLLOUT.md) |
 | GPU Node Manager | [#11](https://github.com/flamoris-jp/flamoris-gpu-node-manager/issues/11) | [Architecture](https://github.com/flamoris-jp/flamoris-gpu-node-manager/blob/main/docs/ARCHITECTURE.md) |
 | Generation Controller | [#1](https://github.com/flamoris-jp/flamoris-generation-controller/issues/1) | [実装方針・inventory](https://github.com/flamoris-jp/flamoris-generation-controller/blob/b57140954c8bc8176d882a053df70f00fad2be31/docs/IMPLEMENTATION.md)。共通core／API／単一所有者と対応PRを実装。source acceptance完了（4.8）。固定成果物cutoverとgateway確認は4.12、基本画像とbounded schema7参照画像の実生成受け入れも確認（4.13／4.14） |
+| Real-ESRGAN単画像 | [Controller #37](https://github.com/flamoris-jp/flamoris-generation-controller/issues/37) | Controller #38・Generation #95/#96。1.4.0導入、両モデルの小画像/1080p実機成功。質感とStudio UIは未評価（4.22） |
 | 参照画像／ComfyWorkFlow | [Controller #6](https://github.com/flamoris-jp/flamoris-generation-controller/issues/6) | Controller #7・Generation #72・Hub #39。bounded登録／init-image、25tool、未確定submit保護（4.9） |
 | 会話内LLM切替 | [Agent #42](https://github.com/flamoris-jp/flamoris-ai-agent/issues/42) | Agent #43・Studio #66。同じconversation、immutable lineage、durable switch fence（4.9） |
 
@@ -583,3 +622,4 @@ ChatGPTの会話記憶だけで自動同期するものではありません。�
 | 2026-10-08 | operatorがログイン後Assistant UIのlocal→Sol切替・履歴参照を成功として受け入れ、今回対象のrelease完了。Studio #68の同意入力表示は次版へ持ち越し。ChatGPT側Hubの旧tool一覧と現行catalogの相違を記録（4.19） |
 | 2026-10-11 | リセット後のUpdater新規導入・初回設定、Studio HTTPS／アカウント対応とローカルLLM単体応答を4.20へ記録。提示済みAgent初期設定の実行結果とStudio接続／会話／生成を未受け入れとして引継ぎ。旧release履歴と現在地を分離 |
 | 2026-10-11 | Agent／Intelligence・2principalモデル／名前のみ人格編集権限とStudio HTTPS設定を確認。Studio #76の時刻差修正1.0.3へUpdaterで設定保持更新し、operatorが会話・モデル切替・会話引継ぎを受け入れ（4.21）。ControllerのStudioモデル発見／実生成と独立した2人目のUI確認は残す |
+| 2026-12-10 | Real-ESRGAN単画像を1.4.0で導入し、両モデルの小画像/1080p計4 JOBを検証・保存。ソース、構成、実機成功、Studioソース互換、未評価の質感/UIを4.22で分離。環境固有証跡はinternalに保持 |
