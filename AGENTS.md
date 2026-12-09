@@ -1,16 +1,27 @@
 # Contributor and AI-agent instructions
 
+## Public documentation boundary
+
+Keep public documentation limited to portable specifications, implementation,
+source review and CI evidence. Environment-specific installed versions, hosts,
+paths, network/binding/account settings, actual JOB/media receipts, runtime logs,
+backups and operational acceptance belong in deployment-owned private records.
+Do not copy those facts into public PROGRESS, README, Issues or PR descriptions,
+even when described as historical. Generic examples, upstream contract revisions
+and synthetic test fixtures are allowed when clearly identified as such.
+
+
 This repository coordinates FLAMORIS AI architecture and cross-repository work. It is not a shared runtime implementation repository. Read the current-main [PROGRESS.md](PROGRESS.md), README.md, docs/ARCHITECTURE.md, docs/ai-ecosystem.md, docs/ROADMAP.md and [AI #18](https://github.com/flamoris-jp/flamoris-ai/issues/18) before changing integration.
 
 ## Cross-thread handoff
 
-PROGRESS.md records the purpose, accepted source baselines, detailed future phases,
-holds and next tasks. Check the linked Issues/PRs and current source before resuming;
+PROGRESS.md records the purpose, accepted source baselines, source/design phases and next tasks. Check the linked Issues/PRs and current source before resuming;
 an old conversation, an open Issue or a future roadmap entry is not evidence that
 completed implementation needs repeating or held work is authorized.
 
-After a material milestone or scope change, update PROGRESS.md with the date,
-actual status, PR/commit and checks, unresolved items and next action. Keep local
+After a source milestone or scope change, update PROGRESS.md with the date,
+implementation status, PR/commit and CI, unresolved source items and next action.
+Record deployment milestones and real execution results only in private operating records. Keep local
 drafts, open PRs, merged source and live acceptance distinct. Architecture changes
 belong in docs/ARCHITECTURE.md; detailed source/test inventories belong to the owning
 Issues. Verify live infrastructure through flamoris-server-manager when needed;
