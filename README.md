@@ -6,17 +6,17 @@ Architecture, responsibility boundaries and roadmap coordination for the AI-faci
 
 Start with [PROGRESS.md](PROGRESS.md) for the cross-thread handoff, detailed phases,
 accepted source baselines and next steps. It distinguishes completed source work,
-pending live acceptance and accepted Controller implementation; architecture remains defined below.
+remaining source work and accepted Controller implementation; architecture remains defined below.
 
-[Issue #18](https://github.com/flamoris-jp/flamoris-ai/issues/18) coordinates the architecture and accepted source boundaries. Deployment and live acceptance are recorded separately in PROGRESS.md.
+[Issue #18](https://github.com/flamoris-jp/flamoris-ai/issues/18) coordinates the architecture and accepted source boundaries. PROGRESS.md records source and CI evidence; deployment records belong to each environment's private operating documentation.
 
-The 2026-12-10 [Real-ESRGAN checkpoint](PROGRESS.md#422-real-esrgan単画像拡大の実装導入実機確認--2026-12-10)
-accepts both upscalers through Generation MCP / Controller 1.4.0: small x4 and
-1080p tests completed for each model with verified PNG publication. Studio
-descriptor compatibility was checked in source; Studio browser and photographic
-texture acceptance remain separate.
-
-**Studio Intelligence, Agent Support and generation use non-MCP internal contracts in the matched source. Controller and matched caller PRs are merged. The historical fresh-install Assistant conversation/model-switching acceptance and Studio 1.0.3 update are recorded in PROGRESS §4.21; the later Real-ESRGAN receipt is §4.22. Studio browser acceptance remains profile-specific.** Bounded builtin/native generation, generic provider recipes, jobs/assets/inputs and uncertain-request protections remain supported by their existing owners.
+Studio Intelligence, Agent Support and generation use non-MCP internal contracts
+in the matched source. Controller and matched caller PRs are merged. Bounded
+builtin/native generation, generic provider recipes, jobs/assets/inputs and
+uncertain-request protections remain supported by their existing owners.
+Controller / Generation 1.4.0 add catalog-backed Real-ESRGAN single-image
+enlargement; see [source progress](PROGRESS.md). This describes software support,
+not an installed environment or a visual-quality result.
 
 Read the [architecture](docs/ARCHITECTURE.md), [ecosystem map](docs/ai-ecosystem.md), [roadmap](docs/ROADMAP.md) and [Studio boundaries](docs/MULTIMODAL_STUDIO_ARCHITECTURE.md). Earlier designs are preserved in [pinned history](docs/LEGACY_DESIGN.md), not as current implementation instructions.
 
@@ -67,7 +67,7 @@ Use the specific names, not bare `Workflow`, in new FLAMORIS design prose. Exist
 
 | Repository | Responsibility / status |
 | --- | --- |
-| [Generation Controller](https://github.com/flamoris-jp/flamoris-generation-controller) | MCP-free retained generation domain and authenticated HTTP adapter; source accepted, bounded Real-ESRGAN live slice accepted (§4.22), other live gates remain separate |
+| [Generation Controller](https://github.com/flamoris-jp/flamoris-generation-controller) | MCP-free retained generation domain and authenticated HTTP adapter; source accepted, including bounded single-image enlargement |
 | [Generation MCP](https://github.com/flamoris-jp/flamoris-generation-mcp) | External MCP facade hosting one Controller and its internal HTTP adapter |
 | [Intelligence MCP](https://github.com/flamoris-jp/flamoris-intelligence-mcp) | Shared non-MCP provider adapters and an optional external MCP facade |
 | [AI Agent](https://github.com/flamoris-jp/flamoris-ai-agent) | Optional personality, conversations, memory, principal/session and context policy |
@@ -80,15 +80,16 @@ Maidionis, Arbitrium and Oblivionis retain their independent model/training/spec
 
 Preserve authorization, complete-context remote consent, bounded I/O, input/reference safety, provenance and uncertain-request/no-replay guarantees. Removing obsolete code does not authorize deleting user data or bypassing protections on retained paths. Concrete internal APIs and code-removal inventories belong in the owning Issues. No new Intelligence Controller repository or deployment topology is implied.
 
-Follow the [repository policy](https://github.com/flamoris-jp/flamoris-commons/blob/main/docs/repository-policy.md) and [organization map](https://github.com/flamoris-jp/.github). Exact implementation and live acceptance remain with each owner.
+Follow the [repository policy](https://github.com/flamoris-jp/flamoris-commons/blob/main/docs/repository-policy.md) and [organization map](https://github.com/flamoris-jp/.github). Implementation belongs to each source owner; environment-specific acceptance belongs in private operating records.
 
 ## 日本語
 
 MCPはChatGPT側の外部入口です。Studioのraw IntelligenceとAgent内部の実行は共通provider adapterへ直接接続し、StudioのAgent SupportはAgent JSON HTTPを使います。2026-10-05の実装指示で、Generation Controllerと対応するMCP・Studio接続を実装しました。Studioは認証付きHTTP、外部MCPは同じControllerへ接続します。対応PRはmainへマージ済みで、実機反映は別途必要です。AI Agentは人格が必要なときだけ使います。
 
-Runtimeの推論フローは `ExecuteFlow`、コンパイル済み内部表現は `ExecutionPlan`、ComfyUIのグラフ・JSONは `ComfyWorkFlow` と区別します。保持された生成機能と保存データの保護は既存ownerが担当します。ソース受け入れ・追加レビューPR・実機受け入れは [PROGRESS.md](PROGRESS.md) で個別に記録します。
+Runtimeの推論フローは `ExecuteFlow`、コンパイル済み内部表現は `ExecutionPlan`、ComfyUIのグラフ・JSONは `ComfyWorkFlow` と区別します。保持された生成機能と保存データの保護は既存ownerが担当します。ソース受け入れ・追加レビューPR・CIは [PROGRESS.md](PROGRESS.md) に記録し、環境固有の実機記録は非公開運用資料で管理します。
 
-実機投入前の参照画像／ComfyWorkFlow登録（標準checkpoint img2img）とStudio Agentの会話内LLM切替もmain受け入れ済みです。ソースの検証・受け入れcommitはPROGRESS §4.9、リセット後の現行設定・Assistant会話／モデル切替受け入れは§4.21に記録しています。Studioからの実生成や全client／2accountの検証は別の未完了範囲です。
+標準checkpointのtxt2img／img2img登録と管理参照画像、Studio Agentの会話内LLM切替もソースへ実装済みです。検証対象head・CI・受け入れcommitはPROGRESS §4.9を参照します。特定のホスト、アカウント、モデルの動作状態は公開資料から判定しません。
+
 
 ## FLAMORIS and license
 

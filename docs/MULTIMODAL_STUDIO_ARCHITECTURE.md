@@ -1,6 +1,6 @@
 # Studio integration boundaries
 
-Current integration boundaries under [AI #18](https://github.com/flamoris-jp/flamoris-ai/issues/18). Source contracts and pending live acceptance are recorded separately in [PROGRESS.md](../PROGRESS.md). Earlier proposals remain in [pinned history](LEGACY_DESIGN.md).
+Current integration boundaries under [AI #18](https://github.com/flamoris-jp/flamoris-ai/issues/18). Source contracts and CI are recorded in [PROGRESS.md](../PROGRESS.md). Earlier proposals remain in [pinned history](LEGACY_DESIGN.md).
 
 ## Three separate internal paths
 
@@ -15,7 +15,7 @@ Generation now uses direct authenticated Controller HTTP in accepted main
 source; live cutover has not occurred. Studio does not acquire provider graph internals, inference
 scheduling or host lifecycle. Ordinary generation and inference need no Agent.
 
-External access uses MCP Hub and the appropriate Generation / Intelligence MCP facade. External Agent MCP is also retained. Controller is the common non-MCP generation owner in the matched source; the [implemented retained-domain contract](https://github.com/flamoris-jp/flamoris-generation-controller/blob/b57140954c8bc8176d882a053df70f00fad2be31/docs/IMPLEMENTATION.md) defines the core/API and shared runtime. Source acceptance is complete; live acceptance remains pending.
+External access uses MCP Hub and the appropriate Generation / Intelligence MCP facade. External Agent MCP is also retained. Controller is the common non-MCP generation owner in the matched source; the [implemented retained-domain contract](https://github.com/flamoris-jp/flamoris-generation-controller/blob/b57140954c8bc8176d882a053df70f00fad2be31/docs/IMPLEMENTATION.md) defines the core/API and shared runtime. Source acceptance is complete; it does not establish any environment's runtime state.
 
 ## Terminology and scope
 
@@ -58,4 +58,4 @@ Agent [#38](https://github.com/flamoris-jp/flamoris-ai-agent/issues/38), Intelli
 
 ## 日本語
 
-通常生成、素の推論、人格つきAgent Supportは別経路です。raw IntelligenceとAgent内部は共通provider adapter、Agent SupportはAgent HTTP、GenerationはControllerの認証付きHTTPを使うソースへ変更しました。ExecuteFlow・ExecutionPlan・ComfyWorkFlowはそれぞれの責務を区別します。Controllerと対応する内部接続はmainへマージ済みです。Studioの権限・履歴・ブラウザ境界は維持します。外部ChatGPT向け限定checkpoint profileの登録・参照画像生成もmain受け入れ済みです。Studio Imageの参照画像editorは追加しておらず、実機受け入れは未完了です。
+通常生成、素の推論、人格つきAgent Supportは別経路です。raw IntelligenceとAgent内部は共通provider adapter、Agent SupportはAgent HTTP、GenerationはControllerの認証付きHTTPを使うソースへ変更しました。ExecuteFlow・ExecutionPlan・ComfyWorkFlowはそれぞれの責務を区別します。Controllerと対応する内部接続はmainへマージ済みです。Studioの権限・履歴・ブラウザ境界は維持します。外部ChatGPT向け限定checkpoint profileの登録・参照画像生成もmain受け入れ済みです。Studio Imageの参照画像editorは追加しておらず、特定の環境での動作認定は本書の対象外です。
